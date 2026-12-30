@@ -22,24 +22,6 @@ Web app client-side ultra-leggera che trasforma qualsiasi foto (o scatto in temp
 - **Export PNG affidabile:** esportazione su Canvas HD con `toBlob()`, protezione CORS/Tainted Canvas e modale di fallback per mobile o iframe sandboxati.
 - **Effetti Sonori Web Audio:** feedback sonori sintetizzati stile menu GTA attivabili/disattivabili.
 
-## Struttura del progetto
-
-```text
-.
-├── index.html   # Web app completa self-contained (HTML + CSS + JS)
-├── README.md    # Guida all'uso e alla pubblicazione
-└── .gitignore   # File da escludere dal repository
-```
-
-## Come pubblicare su GitHub Pages
-
-1. Crea un nuovo repository su GitHub (es. `gta-vi-renderer`).
-2. Carica nella root del repository i file `index.html`, `README.md` e `.gitignore`.
-3. Vai su **Settings → Pages**.
-4. In **Build and deployment**, seleziona:
-   - Source: **Deploy from a branch**
-   - Branch: **main** / cartella **/ (root)**
-5. Clicca **Save** e attendi qualche secondo: il sito sarà online all'indirizzo `https://<tuo-utente>.github.io/<nome-repo>/` in **HTTPS** (necessario per fotocamera e GPS).
 
 ## Configurazione API Key (Sicurezza)
 
