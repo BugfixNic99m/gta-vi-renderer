@@ -3,69 +3,592 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GTA VI RENDERER GITHUB</title>
+  <title>GTA VI RENDERER GITHUB — RAGE Engine PWA</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#ff2a85" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <style>
-    body { margin: 0; background: #090412; color: #f8f7fb; font-family: system-ui, sans-serif; padding: 20px; }
-    .card { max-width: 720px; margin: 0 auto; background: #140b24; border: 1px solid rgba(255,42,133,0.45); border-radius: 16px; padding: 20px; }
-    h1 { margin: 0 0 8px; color: #ff2a85; }
-    select, input, button { width: 100%; margin-top: 10px; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: #090412; color: #fff; }
-    button { background: linear-gradient(90deg, #ff2a85, #ff8c42); border: none; font-weight: 700; cursor: pointer; }
-    canvas { width: 100%; margin-top: 14px; border-radius: 12px; background: #000; display: block; }
+    :root {
+      --bg: #090412;
+      --surface: rgba(20, 11, 36, 0.88);
+      --surface-2: #1c1030;
+      --border: rgba(255, 255, 255, 0.14);
+      --pink: #ff2a85;
+      --orange: #ff8c42;
+      --cyan: #00f0ff;
+      --text: #f8f7fb;
+      --muted: #a59bb8;
+      --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+      --font-hud: 'Oswald', 'Arial Narrow', sans-serif;
+      --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      background-image:
+        linear-gradient(rgba(255, 42, 133, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+        radial-gradient(circle at 88% 10%, rgba(255, 42, 133, 0.24) 0%, transparent 42%),
+        radial-gradient(circle at 12% 16%, rgba(0, 240, 255, 0.16) 0%, transparent 38%),
+        radial-gradient(circle at 50% 96%, rgba(255, 140, 66, 0.18) 0%, transparent 46%);
+      background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%, 100% 100%;
+      background-attachment: fixed;
+    }
+    .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 16px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--pink), var(--orange), var(--cyan));
+      padding: 2px; flex-shrink: 0;
+    }
+    .brand-badge-inner {
+      width: 100%; height: 100%; background: var(--bg); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-size: 21px; letter-spacing: 0.04em;
+    }
+    .brand-title {
+      font-family: var(--font-display); font-size: clamp(22px, 3.8vw, 34px);
+      letter-spacing: 0.05em; line-height: 1;
+      background: linear-gradient(90deg, var(--pink), var(--orange), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase;
+    }
+    .brand-sub {
+      font-family: var(--font-hud); font-size: 11px; letter-spacing: 0.2em;
+      color: var(--cyan); text-transform: uppercase; margin-top: 3px;
+    }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-ghost {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 14px; font-family: var(--font-hud);
+      font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--cyan); background: var(--surface-2); }
+    .workspace { display: grid; grid-template-columns: 390px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; display: flex; flex-direction: column; gap: 14px; backdrop-filter: blur(8px);
+    }
+    .panel-neon { border-color: rgba(255, 42, 133, 0.38); }
+    .section-title {
+      font-family: var(--font-hud); font-size: 14px; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--text); display: flex;
+      align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border);
+      padding-bottom: 8px; gap: 10px;
+    }
+    .tag {
+      font-size: 10px; color: var(--cyan); border: 1px solid rgba(0, 240, 255, 0.45);
+      background: rgba(0, 240, 255, 0.12); padding: 2px 7px; border-radius: 6px;
+    }
+    .dropzone {
+      border: 2px dashed rgba(255, 42, 133, 0.55); border-radius: 12px; padding: 16px 14px;
+      text-align: center; cursor: pointer; background: rgba(9, 4, 18, 0.65);
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--cyan); background: rgba(0, 240, 255, 0.06); }
+    .dropzone-title { font-family: var(--font-hud); font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+    .dropzone-sub { font-size: 12px; color: var(--muted); word-break: break-word; }
+    .btn-camera {
+      width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 14px; border: 1px solid rgba(0, 240, 255, 0.55); border-radius: 10px;
+      background: linear-gradient(90deg, rgba(0, 240, 255, 0.14), rgba(255, 42, 133, 0.14));
+      color: var(--cyan); font-family: var(--font-hud); font-size: 13px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer;
+    }
+    .field label {
+      display: flex; justify-content: space-between; font-family: var(--font-hud);
+      font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+    }
+    select, input[type="password"], textarea {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 13px; font-family: var(--font-body); outline: none;
+    }
+    select:focus, input[type="password"]:focus, textarea:focus { border-color: var(--cyan); }
+    input[type="range"] { width: 100%; accent-color: var(--pink); cursor: pointer; }
+    .segmented-label { font-family: var(--font-hud); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; display: block; }
+    .segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+    .segmented-2 { grid-template-columns: repeat(2, 1fr); }
+    .seg-btn { border: none; background: transparent; color: var(--muted); font-family: var(--font-hud); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; padding: 8px 6px; border-radius: 7px; cursor: pointer; }
+    .seg-btn.active { background: linear-gradient(90deg, var(--pink), var(--orange)); color: #fff; font-weight: 700; }
+    .drawer-toggle { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 9px 12px; font-family: var(--font-hud); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .drawer-box { display: none; margin-top: 8px; }
+    .drawer-box.open { display: block; }
+    .drawer-box textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #a5f3fc; min-height: 110px; }
+    .btn-primary { width: 100%; padding: 14px 18px; border: none; border-radius: 12px; background: linear-gradient(90deg, var(--pink), var(--orange)); color: #fff; font-family: var(--font-display); font-size: 19px; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+    .btn-primary:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-download { padding: 9px 15px; border: none; border-radius: 10px; background: linear-gradient(90deg, var(--cyan), #3b82f6); color: #090412; font-family: var(--font-hud); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+    .btn-download:disabled { opacity: 0.42; cursor: not-allowed; }
+    .hud-card { background: rgba(9, 4, 18, 0.55); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .hud-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: center; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+    .check-row input { accent-color: var(--pink); width: 16px; height: 16px; }
+    .stars-bar { display: flex; align-items: center; gap: 3px; }
+    .star-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: #4b425c; padding: 2px; }
+    .star-btn.active { color: #facc15; }
+    .viewport { position: relative; width: 100%; min-height: 360px; background: #07030d; border: 1px solid var(--border); border-radius: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+    .empty-state strong { display: block; font-family: var(--font-hud); font-size: 18px; color: var(--text); text-transform: uppercase; margin-bottom: 6px; }
+    .compare-wrap { position: relative; display: inline-block; max-width: 100%; max-height: 600px; user-select: none; touch-action: none; }
+    .compare-wrap img { display: block; max-width: 100%; max-height: 600px; object-fit: contain; }
+    .before-layer { position: absolute; inset: 0; overflow: hidden; clip-path: inset(0 50% 0 0); }
+    .before-layer img { width: 100%; height: 100%; object-fit: contain; }
+    .slider-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: var(--cyan); cursor: ew-resize; z-index: 15; }
+    .slider-knob { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%; background: var(--bg); border: 2px solid var(--cyan); color: var(--cyan); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+    .hud-radar-box { position: absolute; bottom: 12px; left: 12px; width: 156px; z-index: 10; pointer-events: none; }
+    #radarPreviewCanvas { display: block; width: 156px; height: 104px; border: 2px solid rgba(255,255,255,0.85); border-radius: 6px; background: #141824; }
+    .hud-minimap-bars { margin-top: 3px; height: 6px; display: flex; gap: 2px; background: #000; padding: 1px; border-radius: 2px; }
+    .bar-hp { flex: 1; background: #34d399; } .bar-ar { flex: 1; background: #38bdf8; } .bar-sp { width: 24%; background: #facc15; }
+    .hud-stars { position: absolute; top: 10px; right: 12px; font-size: 20px; color: #facc15; text-shadow: 0 2px 4px #000; z-index: 10; pointer-events: none; }
+    .hud-watermark { position: absolute; bottom: 12px; right: 12px; font-family: var(--font-display); font-size: 13px; color: rgba(255,255,255,0.82); text-shadow: 0 2px 4px #000; z-index: 10; pointer-events: none; }
+    .hud-stamp { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; padding: 12px 8px; background: rgba(0,0,0,0.6); font-family: var(--font-display); font-size: clamp(32px, 6vw, 58px); text-transform: uppercase; z-index: 11; pointer-events: none; text-shadow: 0 4px 0 #000; }
+    .stamp-wasted { color: #f43f5e; } .stamp-passed { color: #fbbf24; } .stamp-respect { color: #4ade80; }
+    .status-bar { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+    .hidden { display: none !important; }
+    .gps-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; background: rgba(0,240,255,0.06); border: 1px solid rgba(0,240,255,0.25); border-radius: 8px; padding: 8px 10px; font-size: 12px; }
+    .btn-gps { background: var(--surface-2); border: 1px solid var(--cyan); color: var(--cyan); border-radius: 6px; padding: 4px 10px; font-family: var(--font-hud); font-size: 11px; text-transform: uppercase; cursor: pointer; }
+    .export-modal { position: fixed; inset: 0; z-index: 110; background: rgba(7,3,13,0.94); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .export-dialog { width: 100%; max-width: 520px; background: var(--surface); border: 1px solid rgba(0,240,255,0.55); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .export-preview-img { width: 100%; max-height: 55vh; object-fit: contain; border-radius: 10px; background: #000; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>GTA VI RENDERER GITHUB</h1>
-    <p>Selettore multi-motore con Filtro Locale Canvas offline, PWA e supporto API opzionale.</p>
-    <label>Motore
-      <select id="engineSelect">
-        <option value="local">Filtro Locale Canvas (Offline • Gratis • Istantaneo)</option>
-        <option value="pollinations">Pollinations AI (Gratis • No Key)</option>
-        <option value="gemini">Gemini API (Chiave opzionale in localStorage)</option>
-      </select>
-    </label>
-    <input id="apiKeyInput" type="password" placeholder="API Key opzionale (solo Gemini)" />
-    <input id="fileInput" type="file" accept="image/*" />
-    <button id="renderBtn" type="button">Applica Render GTA VI</button>
-    <canvas id="outCanvas" width="800" height="450"></canvas>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-badge"><div class="brand-badge-inner">VI</div></div>
+        <div>
+          <h1 class="brand-title">GTA VI RENDERER GITHUB</h1>
+          <div class="brand-sub">RAGE Engine PWA &bull; Multi-Engine</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="installBtn" class="btn-ghost hidden">Installa PWA</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel panel-neon">
+        <div class="section-title">
+          <span>Controlli &amp; Upload</span>
+          <span class="tag">GitHub / PWA</span>
+        </div>
+
+        <input type="file" id="fileInput" accept="image/png, image/jpeg, image/webp" class="hidden" />
+        <div id="dropzone" class="dropzone" role="button" tabindex="0">
+          <div class="dropzone-title">Carica o trascina una foto</div>
+          <div class="dropzone-sub" id="fileNameLabel">PNG, JPG o WEBP</div>
+        </div>
+
+        <div class="field">
+          <label for="engineSelect">Motore di Rendering</label>
+          <select id="engineSelect">
+            <option value="local">Filtro Locale Canvas (Offline &bull; Gratis &bull; Istantaneo)</option>
+            <option value="pollinations">Pollinations AI (Gratis &bull; No Key)</option>
+            <option value="gemini">Gemini API (Opzionale in localStorage)</option>
+          </select>
+        </div>
+
+        <div id="apiKeyField" class="field hidden">
+          <label for="apiKeyInput">API Key Gemini (locale)</label>
+          <input id="apiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="presetSelect">Preset Motore Grafico</label>
+          <select id="presetSelect">
+            <option value="gta6">GTA VI (RAGE 9 - Ultra)</option>
+            <option value="vicecity">Vice City Neon (Remaster)</option>
+            <option value="gtav">Los Santos Classic (GTA V)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="lightingSelect">Illuminazione</label>
+          <select id="lightingSelect">
+            <option value="sunset">Tramonto Vice City</option>
+            <option value="night">Notte &amp; Neon</option>
+            <option value="overcast">Nuvoloso</option>
+            <option value="daylight">Giorno</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="strengthSlider">
+            <span>Intensità Poligonale</span>
+            <span id="strengthValue" style="color:var(--cyan);">75%</span>
+          </label>
+          <input type="range" id="strengthSlider" min="0" max="100" value="75" />
+        </div>
+
+        <div class="field">
+          <label><span>Sfondo</span><span id="bgModeLabel" style="color:var(--cyan);">Originale bloccato</span></label>
+          <div id="bgModeGroup" class="segmented segmented-2">
+            <button type="button" class="seg-btn active" data-bg="keep">Mantieni originale</button>
+            <button type="button" class="seg-btn" data-bg="gta">Cambia in stile GTA</button>
+          </div>
+        </div>
+
+        <div>
+          <button type="button" id="promptToggle" class="drawer-toggle">
+            <span>Prompt RAGE Engine</span>
+            <span id="promptArrow">+</span>
+          </button>
+          <div id="promptBox" class="drawer-box">
+            <textarea id="promptTextarea"></textarea>
+          </div>
+        </div>
+
+        <button type="button" id="generateBtn" class="btn-primary" disabled>Genera Render GTA VI</button>
+      </section>
+
+      <section class="panel">
+        <div class="section-title">
+          <span>Viewport RAGE &amp; Overlay HUD</span>
+          <button type="button" id="downloadBtn" class="btn-download" disabled>Scarica PNG HD</button>
+        </div>
+
+        <div class="viewport">
+          <div id="emptyState" class="empty-state">
+            <strong>Nessuna foto caricata</strong>
+            <span>Carica un'immagine a sinistra per iniziare.</span>
+          </div>
+          <div id="compareWrap" class="compare-wrap hidden">
+            <img id="resultImg" alt="GTA VI Render" />
+            <div id="beforeLayer" class="before-layer hidden"><img id="originalImg" alt="Originale" /></div>
+            <div id="sliderLine" class="slider-line hidden"><div class="slider-knob">&#8596;</div></div>
+            <div id="hudRadarBox" class="hud-radar-box hidden">
+              <canvas id="radarPreviewCanvas" width="156" height="104"></canvas>
+              <div class="hud-minimap-bars"><div class="bar-hp"></div><div class="bar-ar"></div><div class="bar-sp"></div></div>
+            </div>
+            <div id="hudStars" class="hud-stars hidden"></div>
+            <div id="hudWatermark" class="hud-watermark hidden">GTA VI MN</div>
+            <div id="hudStamp" class="hud-stamp hidden"></div>
+          </div>
+        </div>
+
+        <div class="hud-card">
+          <div>
+            <span class="segmented-label">Minimappa / Radar</span>
+            <div id="mapModeGroup" class="segmented">
+              <button type="button" class="seg-btn" data-mode="none">Nessuna</button>
+              <button type="button" class="seg-btn active" data-mode="gta6">Strade GTA VI</button>
+              <button type="button" class="seg-btn" data-mode="gps">Strade Reali (GPS)</button>
+            </div>
+          </div>
+          <div id="gpsRow" class="gps-row hidden">
+            <span id="gpsStatus" style="color:var(--cyan);font-size:11px;">GPS: pronto</span>
+            <button type="button" id="detectGpsBtn" class="btn-gps">Rileva GPS</button>
+          </div>
+          <div class="hud-grid">
+            <div>
+              <span class="segmented-label">Stelle Sospetto</span>
+              <div id="starsBar" class="stars-bar">
+                <button type="button" class="star-btn active" data-val="1">&#9733;</button>
+                <button type="button" class="star-btn active" data-val="2">&#9733;</button>
+                <button type="button" class="star-btn active" data-val="3">&#9733;</button>
+                <button type="button" class="star-btn" data-val="4">&#9733;</button>
+                <button type="button" class="star-btn" data-val="5">&#9733;</button>
+              </div>
+            </div>
+            <div>
+              <span class="segmented-label">Timbro Schermo</span>
+              <select id="stampSelect">
+                <option value="none">Nessuno</option>
+                <option value="wasted">WASTED</option>
+                <option value="passed">MISSION PASSED</option>
+                <option value="respect">RESPECT +</option>
+              </select>
+            </div>
+            <label class="check-row"><input type="checkbox" id="toggleWatermark" checked /><span>Watermark GTA VI MN</span></label>
+          </div>
+        </div>
+
+        <div class="status-bar">
+          <span id="statusText">Pronto (GTA VI RENDERER GITHUB).</span>
+          <span>PWA &bull; Multi-Engine</span>
+        </div>
+      </section>
+    </main>
   </div>
+
+  <canvas id="exportCanvas" class="hidden"></canvas>
+  <div id="exportModal" class="export-modal hidden">
+    <div class="export-dialog">
+      <div class="section-title"><span>Esporta PNG HD</span><button type="button" id="closeExportBtn" class="btn-ghost">Chiudi</button></div>
+      <img id="exportPreviewImg" class="export-preview-img" alt="Anteprima PNG" />
+      <a id="exportDirectLink" class="btn-download" style="text-align:center;text-decoration:none;" download="gta_vi_render.png">Scarica PNG</a>
+    </div>
+  </div>
+
   <script>
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-    const apiInput = document.getElementById('apiKeyInput');
-    apiInput.value = localStorage.getItem('gta_vi_gemini_key') || '';
-    apiInput.addEventListener('change', () => localStorage.setItem('gta_vi_gemini_key', apiInput.value.trim()));
+    (function () {
+      'use strict';
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      }
+      var deferredPrompt = null;
+      var installBtn = document.getElementById('installBtn');
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.remove('hidden');
+      });
+      installBtn.addEventListener('click', function () {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        deferredPrompt = null;
+        installBtn.classList.add('hidden');
+      });
 
-    const canvas = document.getElementById('outCanvas');
-    const ctx = canvas.getContext('2d');
-    let loadedImg = null;
+      var wantedStars = 3, mapMode = 'gta6', bgMode = 'keep';
+      var originalDataUrl = '', renderedDataUrl = '', hasResult = false, isDragging = false;
+      var $ = function (id) { return document.getElementById(id); };
 
-    document.getElementById('fileInput').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => { loadedImg = img; ctx.drawImage(img, 0, 0, canvas.width, canvas.height); };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    });
+      var engineSelect = $('engineSelect'), apiKeyField = $('apiKeyField'), apiKeyInput = $('apiKeyInput');
+      apiKeyInput.value = localStorage.getItem('gta_vi_gemini_key') || '';
+      function syncEngineUI() { apiKeyField.classList.toggle('hidden', engineSelect.value !== 'gemini'); }
+      engineSelect.addEventListener('change', syncEngineUI);
+      apiKeyInput.addEventListener('change', function () { localStorage.setItem('gta_vi_gemini_key', apiKeyInput.value.trim()); });
+      syncEngineUI();
 
-    document.getElementById('renderBtn').addEventListener('click', () => {
-      if (!loadedImg) return;
-      ctx.filter = 'contrast(1.28) saturate(1.55) hue-rotate(-12deg)';
-      ctx.drawImage(loadedImg, 0, 0, canvas.width, canvas.height);
-      ctx.filter = 'none';
-      ctx.fillStyle = 'rgba(255,42,133,0.16)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.font = 'bold 20px sans-serif';
-      ctx.fillStyle = '#fff';
-      ctx.fillText('GTA VI MN', canvas.width - 135, canvas.height - 20);
-    });
+      var presetSelect = $('presetSelect'), lightingSelect = $('lightingSelect'), strengthSlider = $('strengthSlider');
+      var promptTextarea = $('promptTextarea');
+      function syncPrompt() {
+        promptTextarea.value = 'RAGE Engine render (' + presetSelect.value + '), lighting: ' + lightingSelect.value + ', strength: ' + strengthSlider.value + '%, background: ' + (bgMode === 'keep' ? 'keep original' : 'GTA city');
+      }
+      presetSelect.addEventListener('change', syncPrompt);
+      lightingSelect.addEventListener('change', syncPrompt);
+      strengthSlider.addEventListener('input', function () { $('strengthValue').textContent = strengthSlider.value + '%'; syncPrompt(); });
+      syncPrompt();
+
+      $('promptToggle').addEventListener('click', function () {
+        var open = $('promptBox').classList.toggle('open');
+        $('promptArrow').textContent = open ? '\u2212' : '+';
+      });
+
+      $('bgModeGroup').querySelectorAll('.seg-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          bgMode = btn.dataset.bg;
+          $('bgModeGroup').querySelectorAll('.seg-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+          $('bgModeLabel').textContent = bgMode === 'keep' ? 'Originale bloccato' : 'Ricostruzione GTA';
+          syncPrompt();
+        });
+      });
+
+      function drawRadar(ctx, x, y, w, h) {
+        ctx.fillStyle = '#232c3d'; ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = '#0e4f73'; ctx.fillRect(x + w * 0.72, y, w * 0.28, h);
+        ctx.strokeStyle = '#ff2a85'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(x + w * 0.25, y + h * 0.85); ctx.lineTo(x + w * 0.5, y + h * 0.35); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + w * 0.5, y + h * 0.5, 5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      function updateHud() {
+        var hasImg = Boolean(originalDataUrl);
+        var showRadar = hasImg && mapMode !== 'none';
+        $('hudRadarBox').classList.toggle('hidden', !showRadar);
+        if (showRadar) {
+          var rc = $('radarPreviewCanvas');
+          drawRadar(rc.getContext('2d'), 0, 0, rc.width, rc.height);
+        }
+        $('hudStars').classList.toggle('hidden', !hasImg || wantedStars === 0);
+        $('hudStars').textContent = '\u2605'.repeat(wantedStars);
+        $('hudWatermark').classList.toggle('hidden', !hasImg || !$('toggleWatermark').checked);
+        var stamp = $('stampSelect').value;
+        var elStamp = $('hudStamp');
+        elStamp.className = 'hud-stamp';
+        if (hasImg && stamp !== 'none') {
+          elStamp.textContent = stamp === 'wasted' ? 'WASTED' : (stamp === 'passed' ? 'MISSION PASSED' : 'RESPECT +');
+          elStamp.classList.add(stamp === 'wasted' ? 'stamp-wasted' : (stamp === 'passed' ? 'stamp-passed' : 'stamp-respect'));
+        } else {
+          elStamp.classList.add('hidden');
+        }
+      }
+
+      $('mapModeGroup').querySelectorAll('.seg-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          mapMode = btn.dataset.mode;
+          $('mapModeGroup').querySelectorAll('.seg-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+          $('gpsRow').classList.toggle('hidden', mapMode !== 'gps');
+          updateHud();
+        });
+      });
+
+      $('detectGpsBtn').addEventListener('click', function () {
+        if (!navigator.geolocation) return;
+        $('gpsStatus').textContent = 'GPS: rilevamento...';
+        navigator.geolocation.getCurrentPosition(function (p) {
+          $('gpsStatus').textContent = 'GPS: ' + p.coords.latitude.toFixed(4) + ', ' + p.coords.longitude.toFixed(4);
+        }, function () { $('gpsStatus').textContent = 'GPS negato / fallback'; });
+      });
+
+      $('starsBar').querySelectorAll('.star-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var v = parseInt(btn.dataset.val, 10);
+          wantedStars = wantedStars === v ? 0 : v;
+          $('starsBar').querySelectorAll('.star-btn').forEach(function (b) { b.classList.toggle('active', parseInt(b.dataset.val, 10) <= wantedStars); });
+          updateHud();
+        });
+      });
+      $('stampSelect').addEventListener('change', updateHud);
+      $('toggleWatermark').addEventListener('change', updateHud);
+
+      function loadFile(file) {
+        if (!file || file.type.indexOf('image/') !== 0) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          originalDataUrl = ev.target.result;
+          renderedDataUrl = '';
+          hasResult = false;
+          $('fileNameLabel').textContent = file.name;
+          $('emptyState').classList.add('hidden');
+          $('compareWrap').classList.remove('hidden');
+          $('resultImg').src = originalDataUrl;
+          $('originalImg').src = originalDataUrl;
+          $('beforeLayer').classList.add('hidden');
+          $('sliderLine').classList.add('hidden');
+          $('generateBtn').disabled = false;
+          $('downloadBtn').disabled = false;
+          updateHud();
+        };
+        reader.readAsDataURL(file);
+      }
+
+      $('dropzone').addEventListener('click', function () { $('fileInput').click(); });
+      $('fileInput').addEventListener('change', function (e) { if (e.target.files && e.target.files[0]) loadFile(e.target.files[0]); });
+
+      function setSlider(pct) {
+        var c = Math.max(0, Math.min(100, pct));
+        $('sliderLine').style.left = c + '%';
+        $('beforeLayer').style.clipPath = 'inset(0 ' + (100 - c) + '% 0 0)';
+      }
+      $('sliderLine').addEventListener('mousedown', function () { isDragging = true; });
+      window.addEventListener('mouseup', function () { isDragging = false; });
+      window.addEventListener('mousemove', function (e) {
+        if (!isDragging || !hasResult) return;
+        var r = $('compareWrap').getBoundingClientRect();
+        setSlider(((e.clientX - r.left) / r.width) * 100);
+      });
+
+      $('generateBtn').addEventListener('click', async function () {
+        if (!originalDataUrl) return;
+        var engine = engineSelect.value;
+        $('statusText').textContent = 'Elaborazione con ' + engine + '...';
+
+        if (engine === 'gemini') {
+          var key = apiKeyInput.value.trim();
+          if (!key) {
+            $('statusText').textContent = 'Inserisci una API Key Gemini o usa Filtro Locale Canvas.';
+            return;
+          }
+          try {
+            var base64 = originalDataUrl.split(',')[1];
+            var res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=' + encodeURIComponent(key), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: promptTextarea.value }, { inlineData: { mimeType: 'image/jpeg', data: base64 } }] }],
+                generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+              })
+            });
+            var data = await res.json();
+            var parts = (((data.candidates || [])[0] || {}).content || {}).parts || [];
+            var inline = (parts.find(function (p) { return p.inlineData || p.inline_data; }) || {}).inlineData || {};
+            if (inline.data) {
+              renderedDataUrl = 'data:' + (inline.mimeType || 'image/png') + ';base64,' + inline.data;
+              $('resultImg').src = renderedDataUrl;
+              hasResult = true;
+              $('beforeLayer').classList.remove('hidden');
+              $('sliderLine').classList.remove('hidden');
+              setSlider(50);
+              $('statusText').textContent = 'Render Gemini completato.';
+              return;
+            }
+          } catch (err) {
+            $('statusText').textContent = 'Gemini non disponibile, applicato Filtro Locale Canvas.';
+          }
+        }
+
+        var img = new Image();
+        img.onload = function () {
+          var c = document.createElement('canvas');
+          c.width = img.naturalWidth; c.height = img.naturalHeight;
+          var ctx = c.getContext('2d');
+          var s = strengthSlider.value / 100;
+          var filterStr = lightingSelect.value === 'night'
+            ? 'contrast(' + (1.2 + s * 0.3) + ') saturate(' + (1.4 + s * 0.5) + ') brightness(0.85)'
+            : 'contrast(' + (1.15 + s * 0.25) + ') saturate(' + (1.35 + s * 0.45) + ') hue-rotate(-10deg)';
+          ctx.filter = filterStr;
+          ctx.drawImage(img, 0, 0);
+          ctx.filter = 'none';
+          var grad = ctx.createLinearGradient(0, 0, c.width, c.height);
+          grad.addColorStop(0, 'rgba(255,42,133,0.16)');
+          grad.addColorStop(1, 'rgba(0,240,255,0.14)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, c.width, c.height);
+          renderedDataUrl = c.toDataURL('image/png');
+          $('resultImg').src = renderedDataUrl;
+          hasResult = true;
+          $('beforeLayer').classList.remove('hidden');
+          $('sliderLine').classList.remove('hidden');
+          setSlider(50);
+          $('statusText').textContent = 'Render completato (Filtro Locale Canvas).';
+        };
+        img.src = originalDataUrl;
+      });
+
+      $('downloadBtn').addEventListener('click', function () {
+        var src = renderedDataUrl || originalDataUrl;
+        if (!src) return;
+        var img = new Image();
+        img.onload = function () {
+          var c = $('exportCanvas');
+          c.width = img.naturalWidth; c.height = img.naturalHeight;
+          var ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          var s = Math.max(0.75, Math.min(2.2, c.width / 900));
+          if (mapMode !== 'none') drawRadar(ctx, 18 * s, c.height - 144 * s, 176 * s, 116 * s);
+          if (wantedStars > 0) {
+            ctx.font = '900 ' + (28 * s) + 'px sans-serif';
+            ctx.textAlign = 'right'; ctx.fillStyle = '#facc15';
+            ctx.fillText('\u2605'.repeat(wantedStars), c.width - 20 * s, 42 * s);
+          }
+          if ($('toggleWatermark').checked) {
+            ctx.font = '900 ' + (16 * s) + 'px sans-serif';
+            ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(255,255,255,0.85)';
+            ctx.fillText('GTA VI MN', c.width - 20 * s, c.height - 18 * s);
+          }
+          var stamp = $('stampSelect').value;
+          if (stamp !== 'none') {
+            ctx.fillStyle = 'rgba(0,0,0,0.6)';
+            ctx.fillRect(0, c.height / 2 - 44 * s, c.width, 88 * s);
+            ctx.font = '900 ' + (56 * s) + 'px sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = stamp === 'wasted' ? '#f43f5e' : (stamp === 'passed' ? '#fbbf24' : '#4ade80');
+            ctx.fillText(stamp === 'wasted' ? 'WASTED' : (stamp === 'passed' ? 'MISSION PASSED' : 'RESPECT +'), c.width / 2, c.height / 2);
+          }
+          var url = c.toDataURL('image/png');
+          $('exportPreviewImg').src = url;
+          $('exportDirectLink').href = url;
+          $('exportModal').classList.remove('hidden');
+        };
+        img.src = src;
+      });
+
+      $('closeExportBtn').addEventListener('click', function () { $('exportModal').classList.add('hidden'); });
+    })();
   </script>
 </body>
 </html>

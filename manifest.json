@@ -5,7 +5,7 @@
   "display": "standalone",
   "background_color": "#090412",
   "theme_color": "#ff2a85",
-  "description": "GTA VI / RAGE Engine Renderer PWA con Filtro Locale Canvas, HUD, Radar GPS ed Export PNG HD.",
+  "description": "GTA VI / RAGE Engine Renderer PWA con grafica Vice City, selettore multi-motore, HUD, Radar GPS ed Export PNG HD.",
   "icons": [
     {
       "src": "icon-192.png",
